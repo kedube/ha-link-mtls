@@ -14,6 +14,8 @@ types, certificate profile and `.p12` format.
    need it every time you issue or renew a certificate, it isn't stored anywhere, and nobody can recover it.
    (If it's ever lost, see [Lost the passphrase, or removing mTLS](#lost-the-passphrase-or-removing-mtls).)
    RSA 8192 can take a few minutes on a Raspberry Pi.
+   - **Any Android devices? Choose P-384.** RSA 8192 may not work there. Every device gets the CA's key type, and
+     changing it later means **Revoke all**.
    - Already made a CA by hand with the guide? Choose **Import an existing CA** and give its `ca.crt`, its
      `ca.key` and that key's passphrase. Then add the device certificates it already signed under **Devices →
      List a certificate made elsewhere**, using their `.crt` files (never their `.key` or `.p12`). Their
@@ -27,7 +29,7 @@ types, certificate profile and `.p12` format.
 
    For each device the panel shows a password **once** and a QR code. On your home Wi-Fi, scan the QR code with
    that device's camera, or, if you're using the panel on that same phone, tap the link under the code; a page
-   opens in Safari:
+   opens with the steps for that device:
    - **Home Assistant app** (needed on every iPhone, iPad and Mac that uses the app): tap **Download for the Home
      Assistant app**, open Files → Downloads and tap the zip to unzip it, then in the app go to Settings →
      Companion app → your server → Client Certificate → Import, pick the `.p12` and type the password. A
@@ -35,6 +37,12 @@ types, certificate profile and `.p12` format.
    - **Safari** (optional, only if you use Home Assistant in a browser): tap **Install for Safari**, then
      Settings → Profile Downloaded → Install. "Not Signed" is expected.
    - **Mac browsers**: open the link on the Mac and double-click the `.p12` to add it to Keychain Access.
+   - **Android**: tap **Download the certificate**, then search Android's Settings for **certificate** and install
+     it as a **VPN & app user certificate** (menu names vary by phone). After you turn the requirement on (next
+     step), turn Wi-Fi off, open the Home Assistant app and choose the certificate when it asks. If it doesn't
+     ask, close the app fully and open it again; if that doesn't help, remove your server from the app and add it
+     again with its **remote** address. Replacing an older certificate? Delete the old one in Android's settings,
+     or the app keeps using it.
 
    Each download link works only on your home network, for 15 minutes, and each button works once. If the time
    runs out, issue the certificate again.
@@ -134,7 +142,9 @@ port off (clear it) to disable QR-code downloads.
 
 - Requires Home Assistant 2026.12 or newer, with Home Assistant Link for remote access.
 - `.p12` files use OpenSSL 3's modern format (AES-256). iOS 17 / macOS 14 and older can't open them.
-- Android and Windows aren't tested.
+- Android is reported working by users (a Pixel 9, with a P-384 CA), but the add-on's authors haven't tested it.
+  RSA 8192 may not work: Android's key storage only lists RSA keys up to 4096 bits.
+- Windows isn't tested.
 - Apple Watch uses the iPhone app's certificate. Widgets, complications and notification images may not load
   away from home (an Apple limitation with client certificates).
 - If Home Assistant itself serves HTTPS (its own SSL certificate), the local address will ask for a certificate

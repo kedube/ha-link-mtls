@@ -1,6 +1,6 @@
 # Home Assistant Link mTLS Certificates
 
-[![Version](https://img.shields.io/badge/version-0.2.13-blue)](link_mtls/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.2.14-blue)](link_mtls/CHANGELOG.md)
 [![Home Assistant 2026.12+](https://img.shields.io/badge/Home%20Assistant-2026.12%2B-41BDF5?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
 [![Stage: experimental](https://img.shields.io/badge/stage-experimental-orange)](#status)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -69,8 +69,10 @@ connections.
 
 <img src="docs/images/1-create-ca.png" alt="Step 1 in the panel: choose a key type, name and validity, and type or generate a CA passphrase" width="640">
 
-1. Leave **RSA 8192 (recommended)** selected, or pick **P-384** if Home Assistant runs on something slow like
-   a Raspberry Pi (RSA 8192 can take a few minutes there).
+1. Leave **RSA 8192 (recommended)** selected, or pick **P-384** if:
+   - **any of your devices runs Android.** RSA 8192 may not work there. Every device gets the key type you choose
+     here, and changing it later means [Revoke all](#a-lost-or-stolen-device-revoke-all).
+   - Home Assistant runs on something slow like a Raspberry Pi (RSA 8192 can take a few minutes there).
 2. **Type your own passphrase** (12+ characters), or choose **Generate one for me**.
 3. **Save the passphrase in your password manager.** You need it every time you issue or renew a certificate.
    It isn't stored anywhere and nobody can recover it. (Lost it anyway? See
@@ -105,6 +107,8 @@ the device and can forget it after.
 
 Do this at home, on your Wi-Fi. The download link only works on your home network, for 15 minutes, once.
 
+These steps are for iPhone and iPad. On Android, follow [Android](#android) below.
+
 **1. Open the download page.** Scan the QR code with the phone's camera. If you're using the panel on that same
 phone, tap the link under the QR code instead (or use **Copy link** and paste it into Safari).
 
@@ -132,6 +136,29 @@ Other devices:
 - **Mac browsers**: open the link on the Mac and double-click the `.p12` to add it to Keychain Access.
 - **Apple Watch** uses the iPhone app's certificate; nothing to do.
 
+### Android
+
+Reported working on a Pixel 9 with a **P-384** certificate. Menu names vary by phone.
+
+1. **Download it.** Open the download page on the phone and tap **Download the certificate**.
+2. **Install it in Android's settings.** Search Settings for **certificate** and install it as a **VPN & app user
+   certificate**. On a Pixel: **Security & privacy → More security settings → Encryption & credentials → Install
+   a certificate → VPN & app user certificate**. Choose the `.p12` and type the 16-digit password.
+3. **Clean up.** Delete the `.p12` from your downloads.
+4. **Choose it in the Home Assistant app, after [Step 6](#step-6-turn-on-the-requirement).** Nothing asks for a
+   certificate until the requirement is on, and your local address never does. Once it's on, turn Wi-Fi off, open
+   the app and choose the certificate when it asks.
+
+**The app doesn't ask?** Close it fully and open it again. If that doesn't help, remove your server in the app
+(**Settings → Companion app → your server**) and add it again with its **remote** address. You'll need to sign in
+again.
+
+**Replacing an older certificate?** The app keeps using the one you chose before. Delete the old one in Android's
+settings, then close the app fully and open it again.
+
+Doesn't work, and your CA is RSA 8192? Android's key storage only lists RSA keys up to 4096 bits. Use **Revoke
+all** with **P-384**, which means a new certificate on every device.
+
 ## Step 6: Turn on the requirement
 
 Once your devices have their certificates, scroll to **Require certificates for remote access**. Do this on
@@ -143,8 +170,8 @@ your **local** address; the panel refuses if it looks like you're using the remo
    new setting on trial.
 2. Come back to the panel and click **Confirm** within 5 minutes. If you don't, Home Assistant switches back by
    itself. That's its own safety net.
-3. **Test on mobile data** (Wi-Fi off). A device with a certificate connects as usual. One without gets
-   "connection closed" on the remote address.
+3. **Test on mobile data** (Wi-Fi off). A device with a certificate connects as usual; on Android, the app asks
+   you to choose it the first time. One without gets "connection closed" on the remote address.
 
 That's it.
 
@@ -212,7 +239,7 @@ digits, which takes about a day, so delete any files left over from those.
 ## Status
 
 **Experimental.** Tested on a real Home Assistant 2026.12 (install, CA, issuing, the requirement, expiry sensors) and
-an iPhone import into the Home Assistant app, plus 102 automated tests. Issues and feedback welcome.
+an iPhone import into the Home Assistant app, plus 103 automated tests. Android is reported working by users. Issues and feedback welcome.
 
 ## How it works
 

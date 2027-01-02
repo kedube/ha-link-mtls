@@ -195,7 +195,12 @@ a.b.second{{background:#000}}small{{color:#999}}}}</style></head><body>
 <h1>Certificate for {label}</h1>
 <p>This lets the Home Assistant app on this device connect when you're away from home. Have the 16-digit
 password from Home Assistant's screen ready. These buttons work once, for {minutes} more minutes.</p>
-<div class="box"><h2>1. Home Assistant app</h2>
+{steps}
+<p><small>Served by your Home Assistant, only on your home network. The file isn't kept after it's
+downloaded.</small></p>
+</body></html>"""
+
+_APPLE_STEPS = """<div class="box"><h2>1. Home Assistant app</h2>
 <ol><li>Tap the button below. If asked, choose <b>Download</b>.{zip_button}</li>
 <li>Open the <b>Files</b> app → <b>Downloads</b> and tap <b>{filename}.p12.zip</b> to unzip it.</li>
 <li>Open the <b>Home Assistant</b> app → <b>Settings</b> → <b>Companion app</b> → your server →
@@ -207,10 +212,23 @@ its own copy, and a file left there can end up in iCloud.</li></ol></div>
 <p>Only if you also open Home Assistant in Safari or another browser on this device.</p>{profile_button}
 <ol><li>Tap <b>Allow</b>, then open <b>Settings</b> → <b>Profile Downloaded</b> → <b>Install</b>, and type
 the same password. "Not Signed" is normal.</li>
-<li>Force-quit Safari afterwards, so it stops reusing the old connection.</li></ol></div>
-<p><small>Served by your Home Assistant, only on your home network. The file isn't kept after it's
-downloaded.</small></p>
-</body></html>"""
+<li>Force-quit Safari afterwards, so it stops reusing the old connection.</li></ol></div>"""
+
+# Android has no Files/profile split: the certificate goes into Android's own settings, and the app asks for it
+# only while a server is being added (the app's documentation, and reports from people using it).
+_ANDROID_STEPS = """<div class="box"><h2>1. Install the certificate</h2>
+<ol><li>Tap the button below. If the browser asks, keep the file.{android_button}</li>
+<li>Open Android's <b>Settings</b>, search for <b>certificate</b>, and choose to install a <b>VPN &amp; app user
+certificate</b>. Menu names vary by phone.</li>
+<li>Choose <b>{filename}.p12</b> and type the 16-digit password.</li>
+<li>Delete <b>{filename}.p12</b> from your downloads.</li></ol>
+<p>Replacing an older certificate? Delete the old one in Android's settings, or the app keeps using it.</p></div>
+<div class="box"><h2>2. Home Assistant app</h2>
+<p>The app asks for the certificate only after the panel's <b>Require certificates for remote access</b> is on.</p>
+<ol><li>Once it's on, turn Wi-Fi off, open the app, and choose this certificate when it asks.</li>
+<li>If it doesn't ask, close the app fully and open it again.</li>
+<li>Still nothing? Remove your server in <b>Settings</b> → <b>Companion app</b> → your server, then add it again
+with its <b>remote</b> address. You'll need to sign in again.</li></ol></div>"""
 
 
 def _button(token: str, fmt: str, text: str, done: bool, cls: str = "") -> str:
@@ -227,12 +245,22 @@ def make_lan_app(store: DownloadStore, on_fetch=None) -> web.Application:
         item = store.peek(token) if _valid_token(token) else None
         if item is None:
             return _refuse(404, "This link has expired or was already used. Issue the certificate again.")
+        filename = html.escape(item.filename)
+        if "Android" in request.headers.get("User-Agent", ""):
+            steps = _ANDROID_STEPS.format(
+                filename=filename,
+                android_button=_button(token, "profile", "Download the certificate", "profile" in item.fetched),
+            )
+        else:
+            steps = _APPLE_STEPS.format(
+                filename=filename,
+                zip_button=_button(token, "zip", "Download for the Home Assistant app", "zip" in item.fetched),
+                profile_button=_button(token, "profile", "Install for Safari", "profile" in item.fetched, "second"),
+            )
         page = _PAGE.format(
             label=html.escape(item.label),
             minutes=max(1, int((item.expires - store._clock()) // 60)),
-            filename=html.escape(item.filename),
-            zip_button=_button(token, "zip", "Download for the Home Assistant app", "zip" in item.fetched),
-            profile_button=_button(token, "profile", "Install for Safari", "profile" in item.fetched, "second"),
+            steps=steps,
         )
         return web.Response(text=page, content_type="text/html")
 

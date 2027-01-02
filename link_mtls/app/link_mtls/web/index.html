@@ -33,6 +33,8 @@
           <option value="p384">P-384 (faster to make)</option>
         </select>
       </label>
+      <p class="hint"><b>Choose P-384 if any of your devices runs Android:</b> RSA 8192 may not work there. Every
+        device gets this key type, and changing it later means Revoke all.</p>
       <p class="hint">RSA 8192 and P-384 both work on iPhone, iPad and Mac. P-256 is advised against, and
         post-quantum keys (ML-DSA) don't work on Apple devices yet. Making an RSA 8192 key can take a few minutes
         on a Raspberry Pi.</p>
@@ -199,6 +201,7 @@
             <option value="p384">P-384</option>
           </select>
         </label>
+        <p class="hint">Choose P-384 if any of your devices runs Android.</p>
         <label>CA name <input name="name" value="Home Assistant Link CA" maxlength="64" required></label>
         <label>CA valid for (days) <input name="ca_days" type="number" min="30" max="7300" value="1825" required></label>
         <label>Device certificates valid for (days) <input name="device_days" type="number" min="1" max="1825" value="730" required></label>
@@ -268,22 +271,25 @@
     <div class="qr-row">
       <div class="qr"></div>
       <div>
-        <p>On another device, scan this with its camera. On this device, tap the link; it opens in Safari:</p>
+        <p>On another device, scan this with its camera. On this device, tap the link; it opens in the browser:</p>
         <p><a class="url" target="_blank" rel="noopener noreferrer"></a></p>
         <button type="button" class="url-copy">Copy link</button>
         <p class="hint">The link works only on your home network, for 15 minutes. Each download works once.
-          If tapping it doesn't open Safari, copy it and paste it into Safari's address bar.</p>
+          If tapping it doesn't open the browser (Safari on an iPhone), copy it and paste it into the address bar.</p>
       </div>
     </div>
     <details><summary>What happens on the phone</summary>
       <ol>
         <li>On the home Wi-Fi, scan the code with the phone's camera, or, on the phone that's showing this,
-          tap the link. A page opens in Safari.</li>
-        <li><b>Home Assistant app:</b> tap "Download for the Home Assistant app", unzip it in Files → Downloads,
+          tap the link. A page opens with the steps for that device.</li>
+        <li><b>Home Assistant app on iPhone, iPad and Mac:</b> tap "Download for the Home Assistant app", unzip it in Files → Downloads,
           then in the app: Settings → Companion app → your server → Client Certificate → Import, and type the
           password above.</li>
         <li><b>Safari (optional):</b> tap "Install for Safari", then Settings → Profile Downloaded → Install.
           "Not Signed" is normal.</li>
+        <li><b>Android:</b> tap "Download the certificate" and install it in Android's settings as a "VPN &amp; app
+          user certificate". The Home Assistant app asks for it the first time it uses the remote address with the
+          requirement on.</li>
         <li><b>Mac browsers:</b> open the link on the Mac and double-click the .p12 to add it to Keychain Access.</li>
         <li>Test on mobile data: the remote address should ask for the certificate, then show the login page.</li>
       </ol>
