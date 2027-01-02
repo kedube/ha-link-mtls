@@ -38,9 +38,11 @@ types, certificate profile and `.p12` format.
      Settings → Profile Downloaded → Install. "Not Signed" is expected.
    - **Mac browsers**: open the link on the Mac and double-click the `.p12` to add it to Keychain Access.
    - **Android**: tap **Download the certificate**, then search Android's Settings for **certificate** and install
-     it as a **VPN & app user certificate** (menu names vary by phone). Then remove your server from the Home
-     Assistant app and add it again, and choose the certificate when asked: the app only asks while you add a
-     server. You'll need to sign in again.
+     it as a **VPN & app user certificate** (menu names vary by phone). After you turn the requirement on (next
+     step), turn Wi-Fi off, open the Home Assistant app and choose the certificate when it asks. If it doesn't
+     ask, close the app fully and open it again; if that doesn't help, remove your server from the app and add it
+     again with its **remote** address. Replacing an older certificate? Delete the old one in Android's settings,
+     or the app keeps using it.
 
    Each download link works only on your home network, for 15 minutes, and each button works once. If the time
    runs out, issue the certificate again.

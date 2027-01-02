@@ -3,8 +3,8 @@
 ## 0.2.14
 
 - Android instructions, thanks to a report from a Pixel 9. The download page shows Android's own steps when it's
-  opened on an Android phone: install the certificate in Android's settings, then remove your server from the
-  Home Assistant app and add it again, because the app only asks for a certificate while you add a server.
+  opened on an Android phone: install the certificate in Android's settings, then choose it when the Home
+  Assistant app asks, which it does the first time it uses the remote address with the requirement on.
 - The panel advises choosing P-384 when making a CA if any of your devices runs Android. RSA 8192 may not work
   there, and changing the key type later means Revoke all.
 

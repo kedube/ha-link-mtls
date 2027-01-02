@@ -220,12 +220,15 @@ _ANDROID_STEPS = """<div class="box"><h2>1. Install the certificate</h2>
 <ol><li>Tap the button below. If the browser asks, keep the file.{android_button}</li>
 <li>Open Android's <b>Settings</b>, search for <b>certificate</b>, and choose to install a <b>VPN &amp; app user
 certificate</b>. Menu names vary by phone.</li>
-<li>Choose <b>{filename}.p12</b> and type the 16-digit password.</li></ol></div>
+<li>Choose <b>{filename}.p12</b> and type the 16-digit password.</li>
+<li>Delete <b>{filename}.p12</b> from your downloads.</li></ol>
+<p>Replacing an older certificate? Delete the old one in Android's settings, or the app keeps using it.</p></div>
 <div class="box"><h2>2. Home Assistant app</h2>
-<p>The app only asks for a certificate while you add a server. If yours is already in the app:</p>
-<ol><li>Open <b>Settings</b> → <b>Companion app</b> → your server, and remove it. You'll need to sign in again.</li>
-<li>Add the server again, and choose this certificate when the app asks.</li>
-<li>Delete <b>{filename}.p12</b> from your downloads.</li></ol></div>"""
+<p>The app asks for the certificate only after the panel's <b>Require certificates for remote access</b> is on.</p>
+<ol><li>Once it's on, turn Wi-Fi off, open the app, and choose this certificate when it asks.</li>
+<li>If it doesn't ask, close the app fully and open it again.</li>
+<li>Still nothing? Remove your server in <b>Settings</b> → <b>Companion app</b> → your server, then add it again
+with its <b>remote</b> address. You'll need to sign in again.</li></ol></div>"""
 
 
 def _button(token: str, fmt: str, text: str, done: bool, cls: str = "") -> str:

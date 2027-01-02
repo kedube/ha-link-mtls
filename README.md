@@ -144,10 +144,17 @@ Reported working on a Pixel 9 with a **P-384** certificate. Menu names vary by p
 2. **Install it in Android's settings.** Search Settings for **certificate** and install it as a **VPN & app user
    certificate**. On a Pixel: **Security & privacy → More security settings → Encryption & credentials → Install
    a certificate → VPN & app user certificate**. Choose the `.p12` and type the 16-digit password.
-3. **Remove your server from the Home Assistant app and add it again**, then choose the certificate when the app
-   asks. It only asks while you add a server, so it won't ask for one that's already there. You'll need to sign
-   in again.
-4. **Clean up.** Delete the `.p12` from your downloads.
+3. **Clean up.** Delete the `.p12` from your downloads.
+4. **Choose it in the Home Assistant app, after [Step 6](#step-6-turn-on-the-requirement).** Nothing asks for a
+   certificate until the requirement is on, and your local address never does. Once it's on, turn Wi-Fi off, open
+   the app and choose the certificate when it asks.
+
+**The app doesn't ask?** Close it fully and open it again. If that doesn't help, remove your server in the app
+(**Settings → Companion app → your server**) and add it again with its **remote** address. You'll need to sign in
+again.
+
+**Replacing an older certificate?** The app keeps using the one you chose before. Delete the old one in Android's
+settings, then close the app fully and open it again.
 
 Doesn't work, and your CA is RSA 8192? Android's key storage only lists RSA keys up to 4096 bits. Use **Revoke
 all** with **P-384**, which means a new certificate on every device.
@@ -163,8 +170,8 @@ your **local** address; the panel refuses if it looks like you're using the remo
    new setting on trial.
 2. Come back to the panel and click **Confirm** within 5 minutes. If you don't, Home Assistant switches back by
    itself. That's its own safety net.
-3. **Test on mobile data** (Wi-Fi off). A device with a certificate connects as usual. One without gets
-   "connection closed" on the remote address.
+3. **Test on mobile data** (Wi-Fi off). A device with a certificate connects as usual; on Android, the app asks
+   you to choose it the first time. One without gets "connection closed" on the remote address.
 
 That's it.
 
