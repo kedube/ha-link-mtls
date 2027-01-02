@@ -30,7 +30,9 @@ a certificate per device, hand it to the phone, turn the requirement on, and rem
 - Serving HA itself over HTTPS, or anything about the local address: local access stays certificate-free.
 - P-256, ML-DSA: the guide advises away from P-256, and Apple devices can't use ML-DSA yet.
 - Legacy (3DES/SHA1) `.p12` files for iOS 17 / macOS 14 and older. Can be added later as an option.
-- Android/Windows specifics beyond "download the .p12": untested by the guide.
+- Windows specifics beyond "download the .p12": untested by the guide.
+- Android beyond instructions: the phone page shows Android's own steps, from users' reports. They used P-384;
+  Android's Keystore documentation lists RSA only up to 4096 bits, so the panel advises P-384 for Android.
 
 ### Anti-goals (it fails even if it "works")
 - A `.p12` or private key ever reachable through the Link remote URL.

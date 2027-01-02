@@ -108,6 +108,25 @@ async def test_lan_app_flow(aiohttp_client):
     assert (await client.get(f"/d/{token}/other")).status == 404
 
 
+async def test_android_gets_its_own_steps(aiohttp_client):
+    store = DownloadStore()
+    client = await aiohttp_client(make_lan_app(store))
+    token = store.add("dev1", "Sam's <Pixel>", "sam-s-pixel", b"P12BYTES", b"ZIPBYTES")
+    android = {"User-Agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Chrome/143.0.0.0 Mobile Safari/537.36"}
+
+    text = await (await client.get(f"/d/{token}", headers=android)).text()
+    assert "VPN &amp; app user" in text and "sam-s-pixel.p12" in text and "<Pixel>" not in text
+    assert text.count(f"{PASSWORD_DIGITS}-digit") == 2
+    assert f"/d/{token}/profile" in text and f"/d/{token}/zip" not in text and "Safari" not in text
+    apple = await (await client.get(f"/d/{token}")).text()
+    assert "Install for Safari" in apple and "VPN" not in apple
+
+    r = await client.get(f"/d/{token}/profile", headers=android)
+    assert await r.read() == b"P12BYTES"
+    text = await (await client.get(f"/d/{token}", headers=android)).text()
+    assert "already downloaded" in text and f"/d/{token}/profile" not in text
+
+
 def test_purge_drops_expired_bytes():
     clock = Clock()
     store = DownloadStore(clock)
